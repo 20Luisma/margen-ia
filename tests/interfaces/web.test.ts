@@ -109,4 +109,36 @@ describe('HTTP server API & security hardening', () => {
     const res = await fetch(`${baseUrl}/..%2fpackage.json`);
     assert.equal(res.status, 403);
   });
+
+  it('enforces IP rate limiting (HTTP 429 + Retry-After) on POST /api/simulate', async () => {
+    const limitedServer = createAppServer({ logger, rateLimitMax: 2, rateLimitWindowMs: 60_000 });
+    let limitedUrl = '';
+    await new Promise<void>((resolve) => {
+      limitedServer.listen(0, '127.0.0.1', () => {
+        const addr = limitedServer.address() as AddressInfo;
+        limitedUrl = `http://127.0.0.1:${addr.port}`;
+        resolve();
+      });
+    });
+
+    try {
+      const headers = {
+        'Content-Type': 'application/json',
+        'X-Forwarded-For': 'client-rate-limit-test'
+      };
+      const first = await fetch(`${limitedUrl}/api/simulate`, { method: 'POST', headers, body: '{}' });
+      const second = await fetch(`${limitedUrl}/api/simulate`, { method: 'POST', headers, body: '{}' });
+      const third = await fetch(`${limitedUrl}/api/simulate`, { method: 'POST', headers, body: '{}' });
+
+      assert.equal(first.status, 200);
+      assert.equal(second.status, 200);
+      assert.equal(third.status, 429);
+      assert.ok(Number(third.headers.get('retry-after')) >= 1);
+    } finally {
+      limitedServer.closeAllConnections();
+      await new Promise<void>((resolve, reject) => {
+        limitedServer.close((err) => (err ? reject(err) : resolve()));
+      });
+    }
+  });
 });

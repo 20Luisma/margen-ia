@@ -10,6 +10,7 @@ import {
 } from '../../domain/models.js';
 import { DEFAULT_SIMULATION_INPUT, ValidationError } from '../../domain/validation.js';
 import { ErrorLogger } from '../../infrastructure/ErrorLogger.js';
+import { InMemoryRateLimiter } from './rateLimiter.js';
 import { applySecurityHeaders } from './securityHeaders.js';
 
 const MAX_JSON_BYTES = 16_384;
@@ -26,6 +27,19 @@ const MIME_TYPES: Record<string, string> = {
 export interface AppServerOptions {
   readonly publicDir?: string;
   readonly logger?: ErrorLogger;
+  readonly rateLimitMax?: number;
+  readonly rateLimitWindowMs?: number;
+}
+
+function resolveClientIp(req: IncomingMessage): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim().length > 0) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) {
+      return first;
+    }
+  }
+  return req.socket.remoteAddress ?? 'unknown';
 }
 
 class PayloadTooLargeError extends Error {}
@@ -67,7 +81,8 @@ async function handleApiRequest(
   req: IncomingMessage,
   res: ServerResponse,
   pathname: string,
-  logger: ErrorLogger
+  logger: ErrorLogger,
+  rateLimiter: InMemoryRateLimiter
 ): Promise<void> {
   const method = req.method ?? 'GET';
 
@@ -101,6 +116,12 @@ async function handleApiRequest(
   if (pathname === '/api/simulate') {
     if (method !== 'POST') {
       sendJson(res, 405, { error: 'Method Not Allowed' });
+      return;
+    }
+    const decision = rateLimiter.check(resolveClientIp(req));
+    if (!decision.allowed) {
+      res.setHeader('Retry-After', String(decision.retryAfterSeconds));
+      sendJson(res, 429, { error: 'Too Many Requests' });
       return;
     }
     try {
@@ -194,6 +215,10 @@ function resolveDefaultPublicDir(): string {
 export function createAppServer(options: AppServerOptions = {}): Server {
   const publicDir = options.publicDir ?? resolveDefaultPublicDir();
   const logger = options.logger ?? new ErrorLogger({ sentryDsn: process.env.SENTRY_DSN });
+  const rateLimiter = new InMemoryRateLimiter(
+    options.rateLimitMax ?? 60,
+    options.rateLimitWindowMs ?? 60_000
+  );
 
   return createServer((req, res) => {
     applySecurityHeaders(res);
@@ -214,7 +239,7 @@ export function createAppServer(options: AppServerOptions = {}): Server {
     }
 
     const handler = pathname.startsWith('/api/')
-      ? handleApiRequest(req, res, pathname, logger)
+      ? handleApiRequest(req, res, pathname, logger, rateLimiter)
       : handleStaticRequest(req, res, pathname, publicDir);
 
     void handler.catch((err: unknown) => {
