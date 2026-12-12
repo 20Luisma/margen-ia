@@ -1,0 +1,44 @@
+{
+  "name": "margen-ia",
+  "version": "1.0.0",
+  "description": "Deterministic, zero-API-key AI SaaS unit economics, gross margin, break-even, Prompt Caching & MCP Tool Retrieval (defer_loading) simulator.",
+  "type": "module",
+  "license": "MIT",
+  "author": "20Luisma",
+  "homepage": "https://github.com/20Luisma/margen-ia#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/20Luisma/margen-ia.git"
+  },
+  "bugs": {
+    "url": "https://github.com/20Luisma/margen-ia/issues"
+  },
+  "keywords": [
+    "ai-saas",
+    "unit-economics",
+    "margin-calculator",
+    "prompt-caching",
+    "mcp",
+    "defer-loading",
+    "llm-pricing"
+  ],
+  "scripts": {
+    "dev": "tsx watch src/interfaces/web/server.ts",
+    "start": "tsx src/interfaces/web/server.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/domain/models.test.ts tests/domain/marginCalculator.test.ts tests/application/useCases.test.ts tests/infrastructure/errorLogger.test.ts tests/interfaces/web.test.ts",
+    "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-lines=75 --test-coverage-functions=75 --test-coverage-branches=65 --test-coverage-include='src/**/*.ts' --test-coverage-exclude='src/interfaces/web/server.ts' tests/domain/models.test.ts tests/domain/marginCalculator.test.ts tests/application/useCases.test.ts tests/infrastructure/errorLogger.test.ts tests/interfaces/web.test.ts",
+    "test:e2e": "playwright test",
+    "audit:deps": "npm audit --audit-level=moderate"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}
