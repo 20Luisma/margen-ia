@@ -5,6 +5,8 @@
 [![CI — Simulador de Margen IA](https://github.com/20Luisma/margen-ia/actions/workflows/ci.yml/badge.svg)](https://github.com/20Luisma/margen-ia/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+**Live Demo:** [https://margen.creawebes.com](https://margen.creawebes.com)
+
 An **open-source (MIT), 100% deterministic, zero-API-key, zero-database, zero-telemetry** web simulator to calculate real unit economics for AI SaaS products and agentic workflows.
 
 Built for AI SaaS founders, CTOs, and automation agencies to quantify in seconds:
