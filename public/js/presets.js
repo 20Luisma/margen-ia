@@ -49,6 +49,15 @@ function parseBoolParam(params, key) {
 }
 
 /**
+ * Reads an optional named preset (?preset=...) from URL query parameters.
+ */
+export function readPresetFromUrl(search) {
+  const params = new URLSearchParams(search);
+  const key = params.get('preset');
+  return key && Object.prototype.hasOwnProperty.call(PRESETS, key) ? key : undefined;
+}
+
+/**
  * Extracts simulation overrides from URL query parameters without throwing on unknown values.
  */
 export function readInputFromUrl(search) {

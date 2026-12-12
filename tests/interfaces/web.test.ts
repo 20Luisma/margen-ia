@@ -26,16 +26,28 @@ describe('HTTP server API & security hardening', () => {
     });
   });
 
-  it('serves HTML with security headers on GET /', async () => {
-    const res = await fetch(`${baseUrl}/`);
-    assert.equal(res.status, 200);
-    assert.ok(res.headers.get('content-type')?.includes('text/html'));
-    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
-    assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN');
-    assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
-    assert.ok(res.headers.get('content-security-policy')?.includes("default-src 'self'"));
-    const html = await res.text();
-    assert.ok(html.includes('<html lang="es">'));
+  it('serves explanatory landing page on GET / and simulator on GET /simulador', async () => {
+    const landingRes = await fetch(`${baseUrl}/`);
+    assert.equal(landingRes.status, 200);
+    assert.ok(landingRes.headers.get('content-type')?.includes('text/html'));
+    assert.equal(landingRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(landingRes.headers.get('x-frame-options'), 'SAMEORIGIN');
+    assert.equal(landingRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.ok(landingRes.headers.get('content-security-policy')?.includes("default-src 'self'"));
+    const landingHtml = await landingRes.text();
+    assert.ok(landingHtml.includes('<html lang="es">'));
+    assert.ok(landingHtml.includes('href="/simulador"'));
+
+    const simRes = await fetch(`${baseUrl}/simulador`);
+    assert.equal(simRes.status, 200);
+    const simHtml = await simRes.text();
+    assert.ok(simHtml.includes('id="simulator-form"'));
+  });
+
+  it('redirects legacy shared root query links (/?model=...) to /simulador', async () => {
+    const res = await fetch(`${baseUrl}/?model=gemini-4-neon&plan=49`, { redirect: 'manual' });
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('location'), '/simulador?model=gemini-4-neon&plan=49');
   });
 
   it('serves GET /api/health and GET /api/models', async () => {

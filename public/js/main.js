@@ -1,5 +1,5 @@
 import { buildMarkdownSummary } from './formatters.js';
-import { PRESETS, buildShareUrl, readInputFromUrl } from './presets.js';
+import { PRESETS, buildShareUrl, readInputFromUrl, readPresetFromUrl } from './presets.js';
 import {
   renderErrorBanner,
   renderModelOptions,
@@ -177,10 +177,17 @@ async function bootstrap() {
     badge.textContent = `Tarifas verificadas ${catalog.verifiedAt}`;
   }
 
+  const presetKey = readPresetFromUrl(window.location.search) ?? 'saas-b2b';
+  const presetValues = PRESETS[presetKey] ?? PRESETS['saas-b2b'];
   const urlOverrides = readInputFromUrl(window.location.search);
+  const mergedBase = {
+    ...state.defaultInput,
+    ...presetValues,
+    ...urlOverrides
+  };
   const initialModelId =
-    urlOverrides.modelId && state.models.some((m) => m.id === urlOverrides.modelId)
-      ? urlOverrides.modelId
+    mergedBase.modelId && state.models.some((m) => m.id === mergedBase.modelId)
+      ? mergedBase.modelId
       : (state.models[0]?.id ?? 'gpt-6.3-astra');
 
   const modelSelect = document.getElementById('modelId');
@@ -189,9 +196,7 @@ async function bootstrap() {
   }
 
   applyValuesToForm({
-    ...state.defaultInput,
-    ...PRESETS['saas-b2b'],
-    ...urlOverrides,
+    ...mergedBase,
     modelId: initialModelId
   });
 
