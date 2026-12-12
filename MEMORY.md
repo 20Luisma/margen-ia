@@ -13,7 +13,7 @@
 
 ## Arquitectura Técnica
 - **Stack implementado:** Node.js (`>= 20`) + TypeScript (`strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`) + servidor HTTP nativo (`node:http`) + Frontend HTML5/CSS/JS modular en `public/` (modo claro financiero-técnico, WCAG 2.1 AA, `tabular-nums`, cero frameworks).
-- **Testing y calidad:** `tsc --noEmit`, `node:test` + cobertura V8 nativa (**98,24 %** en líneas, 17/17 tests en verde), Playwright E2E (**4/4** en verde), `npm audit` (**0 CVEs**), `.github/workflows/ci.yml` sin falsos verdes, `itv.config.json` y `.githooks/pre-push` activo.
+- **Testing y calidad:** `tsc --noEmit`, `node:test` + cobertura V8 nativa (**98,10 %** en líneas, 19/19 tests en verde incluyendo HTTP `429` rate limiting), Playwright E2E (**4/4** en verde), `npm audit` (**0 CVEs**), `.github/workflows/ci.yml` en verde en PR #2 y PR #4, `itv.config.json` y `.githooks/pre-push` activo.
 - **ADRs:** `docs/adr/ADR-001-arquitectura-calculo-determinista.md`.
 
 ## Estado Actual y Próximos Pasos
@@ -24,6 +24,7 @@
   - Fijar checkpoint estable con `/tag` (`v1.0.0` / `v-estable-2026-12-12`) si Martín lo aprueba, y actualizar homepage del repo en GitHub (`gh repo edit --homepage https://margen.creawebes.com`).
 
 ## Historial de Sesiones
+- **2026-12-12 (Auditoría externa + PR #2 y PR #4 con CI verde):** Circuito profesional `Issue #1 → PR #2` (paridad UI/API `saas-b2b`, cifras exactas Power User `399,27 €` / `-372,27 €` en portada y sección *Alcance y supuestos del cálculo*) e `Issue #3 → PR #4` (`InMemoryRateLimiter` 60 req/min/IP en `/api/simulate` → HTTP `429` + `Retry-After` y `DEPLOY_USER=deploy` por defecto en `.env.example`/`bin/deploy.sh`). Todo mergeado a `main` (`d1ce741`), desplegado en `https://margen.creawebes.com` y verificado 200 OK junto a `pulso.creawebes.com`.
 - **2026-12-12 (Portada explicativa en `/` + simulador dedicado en `/simulador`):** Separación de la experiencia en portada explicativa con ejemplo numérico real y glosario llano (`public/index.html`, `public/css/landing.css`) y calculadora dedicada en `/simulador` (`public/simulador.html`, soporte `?preset=` y redirección `302` desde `/?...`); `node:test` **18/18** (98,16 % líneas), Playwright E2E **4/4**, redesplegado en `https://margen.creawebes.com`.
 - **2026-12-12 (Producción HTTPS en vivo en `https://margen.creawebes.com`):** Registro DNS `A` configurado (`188.241.16.151`), certificado Let's Encrypt emitido vía Certbot (`--nginx --redirect`), verificación HTTP 200 en HTTPS (`/api/health`, `/`) y redirección 301 desde HTTP, manteniendo `https://pulso.creawebes.com` operativo.
 - **2026-12-12 (Despliegue aislado en VPS — puerto `4181`):** Creación de `bin/deploy.sh` y `.env` local (`chmod 600`), despliegue a `/opt/margen-ia` con PM2 (`margen-ia` online en `127.0.0.1:4181`), configuración de Nginx (`/etc/nginx/sites-available/margen.creawebes.com`) y verificación HTTP 200 post-deploy respetando `pulso-ine-mcp` en `4180`.
