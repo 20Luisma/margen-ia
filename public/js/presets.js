@@ -1,8 +1,5 @@
 export const PRESETS = {
-  'saas-b2b': {
-    mcpToolsCount: 15,
-    tokensPerMcpTool: 300
-  },
+  'saas-b2b': {},
   'mcp-agent': {
     modelId: 'claude-opus-5-5',
     monthlyPrice: 49,
