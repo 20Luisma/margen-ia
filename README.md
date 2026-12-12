@@ -5,6 +5,8 @@
 [![CI — Simulador de Margen IA](https://github.com/20Luisma/margen-ia/actions/workflows/ci.yml/badge.svg)](https://github.com/20Luisma/margen-ia/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+**Demo en vivo:** [https://margen.creawebes.com](https://margen.creawebes.com)
+
 Calculadora web **open-source (MIT), 100 % determinista, sin claves API, sin base de datos y sin telemetría** para estimar la economía unitaria real de aplicaciones SaaS y agentes de IA.
 
 Diseñada para fundadores de SaaS IA, CTOs y agencias de automatización que necesitan medir en segundos:
