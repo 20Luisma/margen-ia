@@ -153,7 +153,12 @@ async function handleStaticRequest(
     return;
   }
 
-  const relativePath = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
+  const relativePath =
+    decodedPath === '/'
+      ? 'index.html'
+      : decodedPath === '/simulador' || decodedPath === '/simulador/'
+        ? 'simulador.html'
+        : decodedPath.replace(/^\/+/, '');
   const resolvedBase = path.resolve(publicDir);
   const resolvedTarget = path.resolve(resolvedBase, relativePath);
 
@@ -195,6 +200,18 @@ export function createAppServer(options: AppServerOptions = {}): Server {
 
     const requestUrl = new URL(req.url ?? '/', 'http://localhost');
     const pathname = requestUrl.pathname;
+
+    if (
+      pathname === '/' &&
+      requestUrl.search.length > 0 &&
+      (req.method === 'GET' || req.method === 'HEAD')
+    ) {
+      res.statusCode = 302;
+      res.setHeader('Location', `/simulador${requestUrl.search}`);
+      res.setHeader('Cache-Control', 'no-store');
+      res.end();
+      return;
+    }
 
     const handler = pathname.startsWith('/api/')
       ? handleApiRequest(req, res, pathname, logger)

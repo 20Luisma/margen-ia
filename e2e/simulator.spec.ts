@@ -1,10 +1,20 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Simulador de Margen IA E2E', () => {
-  test('renders initial simulator, 8 models, and comparison table', async ({ page }) => {
+  test('renders explanatory landing page and navigates to /simulador with 8 models', async ({
+    page
+  }) => {
     await page.goto('/');
 
-    await expect(page).toHaveTitle(/Simulador de Margen IA/);
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: /Calcula si tu SaaS o agente de IA gana o pierde dinero/
+      })
+    ).toBeVisible();
+
+    await page.getByRole('link', { name: 'Abrir simulador →' }).first().click();
+    await expect(page).toHaveURL(/\/simulador$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Simulador de Margen IA' })).toBeVisible();
 
     const modelOptions = page.locator('#modelId option');
@@ -17,11 +27,8 @@ test.describe('Simulador de Margen IA E2E', () => {
     await expect(page.locator('#kpi-gross-margin')).not.toHaveText('—');
   });
 
-  test('applies presets and toggles Prompt Caching & defer_loading', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('#kpi-gross-margin')).not.toHaveText('—');
-
-    await page.getByRole('button', { name: 'Power user · Persistent Mode' }).click();
+  test('loads ?preset=power-user and toggles Prompt Caching & defer_loading', async ({ page }) => {
+    await page.goto('/simulador?preset=power-user');
     await expect(page.locator('#messagesPerDay')).toHaveValue('140');
     await expect(page.locator('#verdict-banner')).toHaveClass(/verdict-loss/);
 
@@ -33,9 +40,10 @@ test.describe('Simulador de Margen IA E2E', () => {
     await expect(page.locator('#kpi-savings')).toContainText('0,00');
   });
 
-  test('hydrates state from URL query parameters', async ({ page }) => {
+  test('redirects legacy /?model=... links to /simulador and hydrates state', async ({ page }) => {
     await page.goto('/?model=gemini-4-neon&plan=49&msg=80');
 
+    await expect(page).toHaveURL(/\/simulador\?model=gemini-4-neon&plan=49&msg=80$/);
     await expect(page.locator('#modelId')).toHaveValue('gemini-4-neon');
     await expect(page.locator('#monthlyPrice')).toHaveValue('49');
     await expect(page.locator('#messagesPerDay')).toHaveValue('80');

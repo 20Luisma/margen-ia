@@ -25,7 +25,9 @@ Requisitos: **Node.js >= 20 LTS** y **npm**.
 git clone https://github.com/20Luisma/margen-ia.git && cd margen-ia && npm install && npm run start
 ```
 
-Luego abre en tu navegador: **`http://127.0.0.1:4181`**
+Luego abre en tu navegador:
+- **`http://127.0.0.1:4181`** (portada explicativa con caso de uso y glosario)
+- **`http://127.0.0.1:4181/simulador`** (simulador interactivo directo)
 
 Variables opcionales (ver [`.env.example`](.env.example)):
 - `PORT` (por defecto `4181`)
