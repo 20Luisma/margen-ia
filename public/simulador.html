@@ -399,6 +399,17 @@
           </table>
         </div>
       </section>
+
+      <section class="panel" aria-labelledby="assumptions-heading">
+        <div class="panel-header">
+          <h2 id="assumptions-heading">Alcance y supuestos del cálculo</h2>
+        </div>
+        <ul class="panel-note">
+          <li><strong>Margen operativo parcial:</strong> estima coste directo de tokens más coste fijo base por usuario; no incluye impuestos, comisiones de pago, hosting, almacenamiento, soporte, reintentos, embeddings ni tráfico multimodal.</li>
+          <li><strong>Prompt Caching:</strong> se modela mediante una tasa media efectiva de acierto sobre la entrada; cada proveedor aplica reglas propias de escritura en caché, prefijos mínimos y TTL.</li>
+          <li><strong>DeepSeek (valle vs. punta):</strong> el catálogo utiliza tarifa Off-Peak (~79 % de la semana); en horas Peak (01:00–04:00 y 06:00–10:00 UTC L–V) la tarifa oficial se duplica (2×).</li>
+        </ul>
+      </section>
     </main>
 
     <footer class="site-footer">
