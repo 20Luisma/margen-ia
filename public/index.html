@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simulador de Margen IA — Economía Unitaria para SaaS y Agentes</title>
+    <meta
+      name="description"
+      content="Calcula de forma determinista y sin claves API el coste mensual por cliente, margen bruto, punto de quiebre y ahorro con Prompt Caching y Tool Retrieval (defer_loading)."
+    />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Saltar al simulador</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-block">
+          <div class="badge-row">
+            <span class="trust-badge">100% determinista</span>
+            <span class="trust-badge">Sin claves API ni registro</span>
+            <span class="trust-badge" id="verified-date-badge">Tarifas verificadas 2026-12-12</span>
+          </div>
+          <h1>Simulador de Margen IA</h1>
+          <p class="subtitle">
+            Calcula el impacto real de modelos de alto coste, herramientas MCP y sesiones largas sobre tu margen bruto antes de lanzar tarifa plana.
+          </p>
+        </div>
+
+        <nav class="preset-bar" aria-label="Escenarios preconfigurados">
+          <span class="preset-label">Escenarios rápidos:</span>
+          <button type="button" class="btn btn-secondary" data-preset="saas-b2b">
+            SaaS B2B estándar
+          </button>
+          <button type="button" class="btn btn-secondary" data-preset="mcp-agent">
+            Agente con 40 tools MCP
+          </button>
+          <button type="button" class="btn btn-secondary" data-preset="power-user">
+            Power user · Persistent Mode
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container main-shell">
+      <div class="workspace-grid">
+        <section class="panel form-panel" aria-labelledby="params-heading">
+          <div class="panel-header">
+            <h2 id="params-heading">Parámetros del cliente y arquitectura</h2>
+          </div>
+
+          <form id="simulator-form" novalidate>
+            <fieldset class="form-group">
+              <legend>Modelo y tarifa del plan</legend>
+
+              <div class="field">
+                <label for="modelId">Modelo de IA</label>
+                <select id="modelId" name="modelId"></select>
+                <p class="field-help" id="model-pricing-meta">
+                  <span id="model-rates-text">Cargando tarifas verificadas...</span>
+                  <a
+                    id="model-pricing-link"
+                    href="https://platform.openai.com/pricing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Ver pricing oficial
+                  </a>
+                </p>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="currency">Moneda</label>
+                  <select id="currency" name="currency">
+                    <option value="EUR">EUR (€)</option>
+                    <option value="USD">USD ($)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="monthlyPrice">Precio mensual del plan</label>
+                  <input
+                    id="monthlyPrice"
+                    name="monthlyPrice"
+                    type="number"
+                    min="0"
+                    max="100000"
+                    step="1"
+                    value="29"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="fixedCostPerUser">Coste fijo/usuario</label>
+                  <input
+                    id="fixedCostPerUser"
+                    name="fixedCostPerUser"
+                    type="number"
+                    min="0"
+                    max="50000"
+                    step="0.5"
+                    value="2"
+                  />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-group">
+              <legend>Volumen y tamaño de turno</legend>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="messagesPerDay">Mensajes o ejecuciones/día</label>
+                  <input
+                    id="messagesPerDay"
+                    name="messagesPerDay"
+                    type="number"
+                    min="1"
+                    max="10000"
+                    step="1"
+                    value="40"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="activeDaysPerMonth">Días activos/mes</label>
+                  <input
+                    id="activeDaysPerMonth"
+                    name="activeDaysPerMonth"
+                    type="number"
+                    min="1"
+                    max="31"
+                    step="1"
+                    value="22"
+                  />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="avgInputTokens">Tokens de entrada/turno</label>
+                  <input
+                    id="avgInputTokens"
+                    name="avgInputTokens"
+                    type="number"
+                    min="50"
+                    max="500000"
+                    step="50"
+                    value="1800"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="avgOutputTokens">Tokens de salida/turno</label>
+                  <input
+                    id="avgOutputTokens"
+                    name="avgOutputTokens"
+                    type="number"
+                    min="10"
+                    max="200000"
+                    step="50"
+                    value="650"
+                  />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-group">
+              <legend>Herramientas MCP y sesiones largas</legend>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="mcpToolsCount">Herramientas MCP cargadas</label>
+                  <input
+                    id="mcpToolsCount"
+                    name="mcpToolsCount"
+                    type="number"
+                    min="0"
+                    max="200"
+                    step="1"
+                    value="25"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="tokensPerMcpTool">Tokens por schema MCP</label>
+                  <input
+                    id="tokensPerMcpTool"
+                    name="tokensPerMcpTool"
+                    type="number"
+                    min="0"
+                    max="5000"
+                    step="10"
+                    value="320"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="persistentModeMultiplier">Factor Persistent Mode</label>
+                  <input
+                    id="persistentModeMultiplier"
+                    name="persistentModeMultiplier"
+                    type="number"
+                    min="1"
+                    max="10"
+                    step="0.25"
+                    value="1"
+                  />
+                </div>
+              </div>
+              <p class="field-help">
+                Un factor &gt; 1x simula contexto acumulado en sesiones de larga duración (ej. hasta 24 h).
+              </p>
+            </fieldset>
+
+            <fieldset class="form-group">
+              <legend>Palancas de optimización</legend>
+
+              <div class="toggle-grid">
+                <div class="toggle-card">
+                  <div class="checkbox-row">
+                    <input
+                      id="promptCachingEnabled"
+                      name="promptCachingEnabled"
+                      type="checkbox"
+                      checked
+                    />
+                    <label for="promptCachingEnabled">Activar Prompt Caching</label>
+                  </div>
+                  <div class="field compact">
+                    <label for="cacheHitRate">Tasa de acierto de caché (%)</label>
+                    <input
+                      id="cacheHitRate"
+                      name="cacheHitRate"
+                      type="number"
+                      min="0"
+                      max="95"
+                      step="5"
+                      value="75"
+                    />
+                  </div>
+                </div>
+
+                <div class="toggle-card">
+                  <div class="checkbox-row">
+                    <input
+                      id="deferLoadingEnabled"
+                      name="deferLoadingEnabled"
+                      type="checkbox"
+                      checked
+                    />
+                    <label for="deferLoadingEnabled">Tool Retrieval (<code>defer_loading</code>)</label>
+                  </div>
+                  <div class="field compact">
+                    <label for="deferLoadingReductionRate">Reducción de schemas MCP (%)</label>
+                    <input
+                      id="deferLoadingReductionRate"
+                      name="deferLoadingReductionRate"
+                      type="number"
+                      min="0"
+                      max="95"
+                      step="5"
+                      value="85"
+                    />
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+
+        <section class="panel results-panel" aria-labelledby="results-heading" aria-live="polite">
+          <div class="panel-header results-header">
+            <h2 id="results-heading">Economía unitaria por cliente</h2>
+            <div class="action-buttons">
+              <button type="button" class="btn btn-secondary" id="copy-link-btn">
+                Copiar enlace
+              </button>
+              <button type="button" class="btn btn-primary" id="copy-markdown-btn">
+                Copiar resumen Markdown
+              </button>
+            </div>
+          </div>
+
+          <div class="sr-status" id="copy-status" role="status" aria-live="polite"></div>
+
+          <div id="form-error-banner" class="alert-banner alert-loss hidden" role="alert"></div>
+
+          <div id="verdict-banner" class="verdict-banner verdict-healthy">
+            <strong id="verdict-title">Margen saludable</strong>
+            <span id="verdict-subtitle">Calculando escenario...</span>
+          </div>
+
+          <div id="long-context-alert" class="alert-banner alert-warning hidden" role="alert">
+            Aviso: el turno optimizado supera el umbral de contexto largo del modelo (272K tokens); la tarifa real puede duplicarse.
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Coste IA optimizado / mes</span>
+              <strong class="kpi-value" id="kpi-ai-cost">—</strong>
+              <span class="kpi-sub" id="kpi-ai-baseline">Sin optimizar: —</span>
+            </article>
+
+            <article class="kpi-card">
+              <span class="kpi-label">Margen bruto / cliente</span>
+              <strong class="kpi-value" id="kpi-gross-margin">—</strong>
+              <span class="kpi-sub" id="kpi-margin-pct">Sin optimizar: —</span>
+            </article>
+
+            <article class="kpi-card">
+              <span class="kpi-label">Punto de quiebre</span>
+              <strong class="kpi-value" id="kpi-breakeven">—</strong>
+              <span class="kpi-sub" id="kpi-breakeven-baseline">Sin optimizar: —</span>
+            </article>
+
+            <article class="kpi-card">
+              <span class="kpi-label">Ahorro mensual en IA</span>
+              <strong class="kpi-value" id="kpi-savings">—</strong>
+              <span class="kpi-sub" id="kpi-savings-pct">Reducción: —</span>
+            </article>
+          </div>
+
+          <section class="comparison-box" aria-labelledby="ab-heading">
+            <h3 id="ab-heading">Sin optimizar vs. Con caché + <code>defer_loading</code></h3>
+
+            <div class="bar-group">
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>Sin optimizar (schemas completos, sin caché)</span>
+                  <strong class="tabular" id="bar-baseline-label">—</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill bar-fill-baseline" id="bar-baseline-fill"></div>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>Escenario optimizado</span>
+                  <strong class="tabular" id="bar-optimized-label">—</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill bar-fill-optimized" id="bar-optimized-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <dl class="breakdown-list">
+              <div class="breakdown-item">
+                <dt>Ahorro por <code>defer_loading</code> (schemas MCP)</dt>
+                <dd class="tabular" id="detail-defer-savings">—</dd>
+              </div>
+              <div class="breakdown-item">
+                <dt>Ahorro por Prompt Caching</dt>
+                <dd class="tabular" id="detail-cache-savings">—</dd>
+              </div>
+              <div class="breakdown-item">
+                <dt>Tokens de entrada/turno (antes → después)</dt>
+                <dd class="tabular" id="detail-input-tokens">—</dd>
+              </div>
+              <div class="breakdown-item">
+                <dt>Desglose optimizado (input / output / fijo)</dt>
+                <dd class="tabular" id="detail-cost-split">—</dd>
+              </div>
+            </dl>
+          </section>
+        </section>
+      </div>
+
+      <section class="panel table-panel" aria-labelledby="compare-heading">
+        <div class="panel-header">
+          <h2 id="compare-heading">Comparativa entre modelos para este mismo escenario</h2>
+          <p class="panel-note">Ordenado por mayor margen bruto mensual (con las optimizaciones activas).</p>
+        </div>
+
+        <div class="table-scroll">
+          <table class="compare-table">
+            <caption>
+              Rentabilidad estimada por modelo con tarifas oficiales verificadas el 2026-12-12
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Modelo</th>
+                <th scope="col">Proveedor</th>
+                <th scope="col" class="num">Coste IA (sin opt.)</th>
+                <th scope="col" class="num">Coste IA (opt.)</th>
+                <th scope="col" class="num">Margen bruto</th>
+                <th scope="col" class="num">Quiebre (msg/día)</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>
+          Licencia MIT · Código abierto sin telemetría, cookies ni almacenamiento en servidor.
+        </p>
+        <p>
+          Las cifras son estimaciones deterministas basadas en tarifas públicas enlazadas de cada proveedor (verificadas el 2026-12-12; tipo de cambio base 1 USD = 0.92 EUR).
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+ITV_DIR="/Users/admin/Desktop/Proyectos/itv-didactica-codigo"
+
+if [ -d "$ITV_DIR" ]; then
+  echo "Running local 7-station ITV gate before push..."
+  cd "$ITV_DIR" && npm run itv -- "$REPO_ROOT" --fast
+else
+  echo "Running portable ITV gate via npx..."
+  npx -y itv-calidad "$REPO_ROOT" --fast
+fi

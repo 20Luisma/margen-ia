@@ -1,0 +1,57 @@
+name: CI — Simulador de Margen IA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'memory_backups/**'
+      - 'docs/**'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'memory_backups/**'
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    name: Typecheck · Coverage · CVEs · E2E
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-fund --no-audit
+
+      - name: TypeScript strict check
+        run: npm run typecheck
+
+      - name: Build TypeScript
+        run: npm run build
+
+      - name: Unit & integration tests + coverage gate
+        run: npm run test:coverage
+
+      - name: Security dependency audit (0 CVEs)
+        run: npm run audit:deps
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E suite
+        run: npm run test:e2e
