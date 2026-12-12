@@ -73,6 +73,16 @@ npm run audit:deps     # Auditoría npm (0 CVEs)
 npm run test:e2e       # Suite Playwright E2E
 ```
 
+## Despliegue en VPS (aislado en puerto `4181`)
+
+El proyecto incluye el script oficial [`bin/deploy.sh`](bin/deploy.sh) para desplegar de forma aislada con PM2 y Nginx (sin credenciales ni IPs en Git):
+
+1. Copia `.env.example` a `.env` local (`chmod 600`) y completa `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_DIR=/opt/margen-ia` y `PORT=4181`.
+2. Ejecuta `./bin/deploy.sh` para sincronizar el código, compilar TypeScript (`npm run build`), levantar PM2 (`margen-ia`) y verificar `http://127.0.0.1:4181/api/health`.
+3. Configura el bloque `server` de Nginx haciendo `proxy_pass` a `http://127.0.0.1:4181` y activa HTTPS con Certbot (`certbot --nginx -d margen.creawebes.com`) una vez apuntado el registro DNS `A`.
+
+---
+
 ## Licencia
 
 Distribuido bajo licencia [MIT](LICENSE).

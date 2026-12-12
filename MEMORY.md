@@ -17,10 +17,13 @@
 - **ADRs:** `docs/adr/ADR-001-arquitectura-calculo-determinista.md`.
 
 ## Estado Actual y Próximos Pasos
-- **Estado actual:** **MVP completo implementado y verificado con ITV 7/7 APTO** (0 observaciones, 0 desfavorables, checklist 6/6 al 100 %).
-- **Próximos pasos (pendiente de aprobación de Martín):**
-  - Preparar `bin/deploy.sh` y desplegar aislado en `https://margen.creawebes.com` usando `PORT=4181` (sin tocar `4180` ni *Auditor Alfred*).
+- **Estado actual:** **Desplegado en VPS (aislado en puerto `4181`) + ITV 7/7 APTO + repo público en GitHub.**
+  - Repo público: `https://github.com/20Luisma/margen-ia` (`main`).
+  - VPS (`/opt/margen-ia`): PM2 `margen-ia` (`online` en `127.0.0.1:4181`), Nginx configurado para `margen.creawebes.com` (HTTP 200 verificado vía `Host: margen.creawebes.com` en `/`, `/api/health` y `/api/simulate`), sin tocar `pulso-ine-mcp` (`4180`).
+- **Próximos pasos (pendiente de DNS de Martín):**
+  - Crear registro DNS `A` para `margen.creawebes.com` apuntando a la IP del VPS y correr `certbot --nginx -d margen.creawebes.com` para activar HTTPS.
 
 ## Historial de Sesiones
+- **2026-12-12 (Despliegue aislado en VPS — puerto `4181`):** Creación de `bin/deploy.sh` y `.env` local (`chmod 600`), despliegue a `/opt/margen-ia` con PM2 (`margen-ia` online en `127.0.0.1:4181`), configuración de Nginx (`/etc/nginx/sites-available/margen.creawebes.com`) y verificación HTTP 200 post-deploy respetando `pulso-ine-mcp` en `4180`.
 - **2026-12-12 (MVP completo + ITV 7/7 APTO):** Implementación completa (`src/domain`, `src/application`, `src/infrastructure`, `src/interfaces/web`, `public/`, `tests/`, `e2e/`), migración de suite unitaria a `node:test` + cobertura V8 nativa (98,24 %), README bilingüe (`README.md` / `README.en.md`), CI + hook `pre-push`, ITV 7/7 APTO y publicación en `20Luisma/margen-ia`.
 - **2026-12-12 (Bootstrap documental inicial):** Creación de carpeta `/Users/admin/Desktop/Proyectos/margen-ia` y estructura documental base.
