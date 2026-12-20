@@ -65,6 +65,25 @@ Rates in USD per **1 million tokens**, manually defined in [`src/domain/models.t
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  UI["Static UI (HTML · CSS · ES Modules)"]
+  HTTP["HTTP Server (node:http · CSP · 16 KB · 60 req/min)"]
+  APP["Application (SimulateMargin · CompareModels)"]
+  DOM["Pure Domain (models.ts · marginCalculator.ts)"]
+  OBS["Fail-Safe Observability (JSON ErrorLogger · optional Sentry)"]
+
+  UI --> HTTP
+  HTTP --> APP
+  APP --> DOM
+  HTTP --> OBS
+```
+
+**Key engineering decisions:**
+- **Zero runtime npm dependencies:** native `node:http` server with strict TypeScript, CSP, path-traversal protection, 16 KB JSON body limit, and IP rate limiting (`429`).
+- **Deterministic, versioned pricing:** rates are pinned in `src/domain/models.ts` with explicit review dates and links to official provider pages (no brittle scraping).
+- **Fail-safe observability:** structured JSON logger redacts sensitive keys and never crashes the app when `SENTRY_DSN` is unset.
+
 Stateless application with zero runtime npm dependencies (`node:http` + strict TypeScript):
 
 - `src/domain/`: types, pricing catalog, range validation, and deterministic formulas (`marginCalculator.ts`). Zero Node or DOM dependencies.
