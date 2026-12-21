@@ -23,8 +23,8 @@ describe('Application use cases & validation', () => {
 
     assert.equal(response.simulation.model.id, 'claude-opus-5-5');
     assert.equal(response.simulation.input.monthlyPrice, 49);
-    assert.equal(response.comparison.length, 8);
-    assert.equal(compareModelsUseCase({ monthlyPrice: 49 }).length, 8);
+    assert.equal(response.comparison.length, 11);
+    assert.equal(compareModelsUseCase({ monthlyPrice: 49 }).length, 11);
   });
 
   it('rejects malformed payloads, unknown models, and out-of-range numbers', () => {

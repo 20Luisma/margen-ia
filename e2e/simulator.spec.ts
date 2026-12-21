@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Simulador de Margen IA E2E', () => {
-  test('renders explanatory landing page and navigates to /simulador with 8 models', async ({
+  test('renders explanatory landing page and navigates to /simulador with 11 models', async ({
     page
   }) => {
     await page.goto('/');
@@ -18,10 +18,12 @@ test.describe('Simulador de Margen IA E2E', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Simulador de Margen IA' })).toBeVisible();
 
     const modelOptions = page.locator('#modelId option');
-    await expect(modelOptions).toHaveCount(8);
+    await expect(modelOptions).toHaveCount(11);
+    await expect(page.locator('#modelId')).toContainText('Claude Opus 5.6');
+    await expect(page.locator('#modelId')).toContainText('Gemini Helium');
 
     const tableRows = page.locator('#comparison-tbody tr');
-    await expect(tableRows).toHaveCount(8);
+    await expect(tableRows).toHaveCount(11);
 
     await expect(page.locator('#kpi-ai-cost')).not.toHaveText('—');
     await expect(page.locator('#kpi-gross-margin')).not.toHaveText('—');

@@ -60,7 +60,7 @@ describe('HTTP server API & security hardening', () => {
     const models = await fetch(`${baseUrl}/api/models`);
     assert.equal(models.status, 200);
     const modelsBody = (await models.json()) as { models: unknown[] };
-    assert.equal(modelsBody.models.length, 8);
+    assert.equal(modelsBody.models.length, 11);
   });
 
   it('handles POST /api/simulate valid and negative paths (400, 405, 413, 404)', async () => {
@@ -75,7 +75,7 @@ describe('HTTP server API & security hardening', () => {
       comparison: unknown[];
     };
     assert.equal(validJson.simulation.model.id, 'gemini-4-neon');
-    assert.equal(validJson.comparison.length, 8);
+    assert.equal(validJson.comparison.length, 11);
 
     const badDomain = await fetch(`${baseUrl}/api/simulate`, {
       method: 'POST',
