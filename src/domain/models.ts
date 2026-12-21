@@ -1,6 +1,6 @@
 import type { ModelPricing } from './types.js';
 
-export const PRICING_VERIFIED_DATE = '2026-12-12';
+export const PRICING_VERIFIED_DATE = '2026-12-21';
 export const DEFAULT_EUR_PER_USD = 0.92;
 
 export const MODEL_CATALOG: readonly ModelPricing[] = [
@@ -26,6 +26,28 @@ export const MODEL_CATALOG: readonly ModelPricing[] = [
     pricingUrl: 'https://docs.anthropic.com/en/docs/about-claude/pricing',
     verifiedAt: PRICING_VERIFIED_DATE,
     notes: 'Cache read 0.025x; Fast Mode disponible a 2x.'
+  },
+  {
+    id: 'claude-opus-5-6',
+    name: 'Claude Opus 5.6',
+    provider: 'Anthropic',
+    inputPerMillionUsd: 4.0,
+    cachedInputPerMillionUsd: 0.2,
+    outputPerMillionUsd: 20.0,
+    pricingUrl: 'https://docs.anthropic.com/en/docs/about-claude/pricing',
+    verifiedAt: PRICING_VERIFIED_DATE,
+    notes: 'Lanzamiento 21 dic 2026; cache read 0.05x; Fast Mode 2x; Batch API -50%.'
+  },
+  {
+    id: 'claude-sonnet-5-6',
+    name: 'Claude Sonnet 5.6',
+    provider: 'Anthropic',
+    inputPerMillionUsd: 2.0,
+    cachedInputPerMillionUsd: 0.1,
+    outputPerMillionUsd: 10.0,
+    pricingUrl: 'https://docs.anthropic.com/en/docs/about-claude/pricing',
+    verifiedAt: PRICING_VERIFIED_DATE,
+    notes: 'Lanzamiento 21 dic 2026; mayor fiabilidad en alto volumen; cache read 0.05x.'
   },
   {
     id: 'claude-opus-5-5',
@@ -59,6 +81,17 @@ export const MODEL_CATALOG: readonly ModelPricing[] = [
     pricingUrl: 'https://ai.google.dev/gemini-api/docs/pricing',
     verifiedAt: PRICING_VERIFIED_DATE,
     notes: 'Output incluye thinking tokens; ventana 1M.'
+  },
+  {
+    id: 'gemini-helium',
+    name: 'Gemini Helium',
+    provider: 'Google',
+    inputPerMillionUsd: 1.5,
+    cachedInputPerMillionUsd: 0.075,
+    outputPerMillionUsd: 7.5,
+    pricingUrl: 'https://ai.google.dev/gemini-api/docs/pricing',
+    verifiedAt: PRICING_VERIFIED_DATE,
+    notes: 'Sucesor de Hydrogen (18 dic 2026); >40% menos output tokens en High; output incluye thinking.'
   },
   {
     id: 'gemini-4-hydrogen',
