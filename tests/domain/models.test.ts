@@ -9,9 +9,9 @@ import {
 } from '../../src/domain/models.js';
 
 describe('Model catalog', () => {
-  it('contains 8 verified models with unique IDs and valid HTTPS pricing links', () => {
+  it('contains 11 verified models with unique IDs and valid HTTPS pricing links', () => {
     const models = listModels();
-    assert.equal(models.length, 8);
+    assert.equal(models.length, 11);
     assert.ok(DEFAULT_EUR_PER_USD > 0);
 
     const ids = new Set(models.map((m) => m.id));
@@ -34,6 +34,9 @@ describe('Model catalog', () => {
     assert.equal(astra.outputPerMillionUsd, 40);
     assert.equal(astra.longContextThresholdTokens, 272_000);
     assert.equal(MODEL_CATALOG[0]?.id, 'gpt-6.3-astra');
+    assert.equal(getModelById('claude-opus-5-6')?.outputPerMillionUsd, 20);
+    assert.equal(getModelById('claude-sonnet-5-6')?.outputPerMillionUsd, 10);
+    assert.equal(getModelById('gemini-helium')?.outputPerMillionUsd, 7.5);
     assert.equal(getModelById('non-existent-model'), undefined);
   });
 });

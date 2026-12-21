@@ -146,7 +146,7 @@ describe('marginCalculator', () => {
 
   it('sorts model comparison rows from highest to lowest gross margin', () => {
     const rows = compareAllModels(DEFAULT_SIMULATION_INPUT, listModels());
-    assert.equal(rows.length, 8);
+    assert.equal(rows.length, 11);
     for (let i = 1; i < rows.length; i += 1) {
       const prev = rows[i - 1];
       const curr = rows[i];
