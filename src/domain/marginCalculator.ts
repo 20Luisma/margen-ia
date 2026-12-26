@@ -9,6 +9,7 @@ import type {
 } from './types.js';
 
 const ONE_MILLION = 1_000_000;
+const FLOAT_EPSILON = 1e-9;
 
 function roundCurrency(value: number): number {
   return Math.round(value * 10_000) / 10_000;
@@ -45,10 +46,10 @@ function computeBreakEven(
   if (costPerRequest <= 0) {
     return { breakEvenMessagesPerDay: null, exactBreakEvenMessagesPerDay: null };
   }
-  const exact = roundOneDecimal(budget / (costPerRequest * activeDaysPerMonth));
+  const rawExact = budget / (costPerRequest * activeDaysPerMonth);
   return {
-    breakEvenMessagesPerDay: Math.floor(exact),
-    exactBreakEvenMessagesPerDay: exact
+    breakEvenMessagesPerDay: Math.floor(rawExact + FLOAT_EPSILON),
+    exactBreakEvenMessagesPerDay: roundOneDecimal(rawExact)
   };
 }
 
@@ -83,12 +84,16 @@ function buildScenario(
       : grossMargin < 0
         ? -100
         : 0;
-  const costPerRequest = monthlyRequests > 0 ? aiCost / monthlyRequests : 0;
+  const unitInputCostUsd =
+    ((inputTokensPerTurn * uncachedFraction) / ONE_MILLION) * model.inputPerMillionUsd +
+    ((inputTokensPerTurn * cacheHitFraction) / ONE_MILLION) * model.cachedInputPerMillionUsd;
+  const unitOutputCostUsd = (outputTokensPerTurn / ONE_MILLION) * model.outputPerMillionUsd;
+  const exactCostPerRequest = (unitInputCostUsd + unitOutputCostUsd) * fx;
 
   const { breakEvenMessagesPerDay, exactBreakEvenMessagesPerDay } = computeBreakEven(
     input.monthlyPrice,
     fixedCost,
-    costPerRequest,
+    exactCostPerRequest,
     input.activeDaysPerMonth
   );
 
@@ -103,7 +108,7 @@ function buildScenario(
     totalCost,
     grossMargin,
     grossMarginPct,
-    costPerRequest: roundCurrency(costPerRequest),
+    costPerRequest: roundCurrency(exactCostPerRequest),
     breakEvenMessagesPerDay,
     exactBreakEvenMessagesPerDay,
     healthStatus: resolveHealthStatus(grossMargin, grossMarginPct)
