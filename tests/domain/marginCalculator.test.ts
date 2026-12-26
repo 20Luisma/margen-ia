@@ -155,4 +155,97 @@ describe('marginCalculator', () => {
     }
     assert.equal(rows[0]?.model.id, 'deepseek-flash');
   });
+
+  it('keeps break-even invariant to daily volume and avoids false unlimited null', () => {
+    const flash = mustGetModel('deepseek-flash');
+    const tinyBase: SimulationInput = {
+      ...DEFAULT_SIMULATION_INPUT,
+      modelId: 'deepseek-flash',
+      currency: 'USD',
+      monthlyPrice: 10,
+      fixedCostPerUser: 0,
+      activeDaysPerMonth: 1,
+      avgInputTokens: 50,
+      avgOutputTokens: 10,
+      mcpToolsCount: 0,
+      promptCachingEnabled: false,
+      deferLoadingEnabled: false
+    };
+
+    const lowVol = calculateSimulation({ ...tinyBase, messagesPerDay: 1 }, flash);
+    const highVol = calculateSimulation({ ...tinyBase, messagesPerDay: 1000 }, flash);
+
+    assert.equal(lowVol.optimized.breakEvenMessagesPerDay, 740740);
+    assert.equal(highVol.optimized.breakEvenMessagesPerDay, 740740);
+
+    const driftBase: SimulationInput = {
+      ...DEFAULT_SIMULATION_INPUT,
+      modelId: 'deepseek-flash',
+      currency: 'USD',
+      monthlyPrice: 29,
+      fixedCostPerUser: 2,
+      activeDaysPerMonth: 22,
+      avgInputTokens: 100,
+      avgOutputTokens: 50,
+      mcpToolsCount: 0,
+      promptCachingEnabled: false,
+      deferLoadingEnabled: false
+    };
+
+    const driftLow = calculateSimulation({ ...driftBase, messagesPerDay: 1 }, flash);
+    const driftHigh = calculateSimulation({ ...driftBase, messagesPerDay: 100 }, flash);
+
+    assert.equal(driftLow.optimized.breakEvenMessagesPerDay, 27272);
+    assert.equal(driftHigh.optimized.breakEvenMessagesPerDay, 27272);
+  });
+
+  it('never overestimates break-even into a net loss scenario', () => {
+    const astra = mustGetModel('gpt-6.3-astra');
+    const base: SimulationInput = {
+      ...DEFAULT_SIMULATION_INPUT,
+      modelId: 'gpt-6.3-astra',
+      currency: 'USD',
+      monthlyPrice: 16,
+      fixedCostPerUser: 0,
+      messagesPerDay: 10,
+      activeDaysPerMonth: 22,
+      avgInputTokens: 2000,
+      avgOutputTokens: 1000,
+      mcpToolsCount: 0,
+      promptCachingEnabled: false,
+      deferLoadingEnabled: false
+    };
+
+    const initial = calculateSimulation(base, astra);
+    assert.equal(initial.optimized.breakEvenMessagesPerDay, 12);
+
+    const atBreakEven = calculateSimulation({ ...base, messagesPerDay: 12 }, astra);
+    assert.ok(atBreakEven.optimized.grossMargin >= 0);
+    assert.notEqual(atBreakEven.optimized.healthStatus, 'loss');
+  });
+
+  it('protects exact integer break-even against IEEE-754 float noise', () => {
+    const astra = mustGetModel('gpt-6.3-astra');
+    const base: SimulationInput = {
+      ...DEFAULT_SIMULATION_INPUT,
+      modelId: 'gpt-6.3-astra',
+      currency: 'EUR',
+      fxRateEurPerUsd: 0.92,
+      monthlyPrice: 27.6,
+      fixedCostPerUser: 0,
+      messagesPerDay: 10,
+      activeDaysPerMonth: 20,
+      avgInputTokens: 1250,
+      avgOutputTokens: 1000,
+      mcpToolsCount: 0,
+      promptCachingEnabled: false,
+      deferLoadingEnabled: false
+    };
+
+    const result = calculateSimulation(base, astra);
+    assert.equal(result.optimized.breakEvenMessagesPerDay, 30);
+
+    const atBreakEven = calculateSimulation({ ...base, messagesPerDay: 30 }, astra);
+    assert.equal(atBreakEven.optimized.grossMargin, 0);
+  });
 });
