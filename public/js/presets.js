@@ -34,6 +34,10 @@ function parsePositiveNumber(params, key) {
   return Number.isFinite(value) ? value : undefined;
 }
 
+function normalizeRateParam(value) {
+  return value >= 1 ? value / 100 : value;
+}
+
 function parseBoolParam(params, key) {
   const raw = params.get(key);
   if (raw === '1' || raw === 'true') {
@@ -95,7 +99,7 @@ export function readInputFromUrl(search) {
   }
   const cacheRate = parsePositiveNumber(params, 'cacheRate');
   if (cacheRate !== undefined) {
-    overrides.cacheHitRate = cacheRate > 1 ? cacheRate / 100 : cacheRate;
+    overrides.cacheHitRate = normalizeRateParam(cacheRate);
   }
 
   const defer = parseBoolParam(params, 'defer');
@@ -104,7 +108,7 @@ export function readInputFromUrl(search) {
   }
   const deferRate = parsePositiveNumber(params, 'deferRate');
   if (deferRate !== undefined) {
-    overrides.deferLoadingReductionRate = deferRate > 1 ? deferRate / 100 : deferRate;
+    overrides.deferLoadingReductionRate = normalizeRateParam(deferRate);
   }
 
   return overrides;
