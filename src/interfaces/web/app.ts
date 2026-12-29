@@ -31,12 +31,27 @@ export interface AppServerOptions {
   readonly rateLimitWindowMs?: number;
 }
 
+function readHeaderValue(req: IncomingMessage, name: string): string {
+  const raw = req.headers[name];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 function resolveClientIp(req: IncomingMessage): string {
+  const realIp = readHeaderValue(req, 'x-real-ip');
+  if (realIp.length > 0) {
+    return realIp;
+  }
   const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim().length > 0) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) {
-      return first;
+  const rawList = Array.isArray(forwarded) ? forwarded.join(',') : forwarded;
+  if (typeof rawList === 'string' && rawList.length > 0) {
+    const hops = rawList
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
+    const lastHop = hops[hops.length - 1];
+    if (lastHop) {
+      return lastHop;
     }
   }
   return req.socket.remoteAddress ?? 'unknown';
@@ -91,10 +106,22 @@ async function handleApiRequest(
       sendJson(res, 405, { error: 'Method Not Allowed' });
       return;
     }
+    const models = listModels();
+    const uptimeSeconds = Math.round(process.uptime());
+    if (models.length === 0) {
+      sendJson(res, 503, {
+        status: 'degraded',
+        service: 'margen-ia',
+        uptimeSeconds
+      });
+      return;
+    }
     sendJson(res, 200, {
       status: 'ok',
       service: 'margen-ia',
-      pricingVerifiedAt: PRICING_VERIFIED_DATE
+      pricingVerifiedAt: PRICING_VERIFIED_DATE,
+      modelsLoaded: models.length,
+      uptimeSeconds
     });
     return;
   }

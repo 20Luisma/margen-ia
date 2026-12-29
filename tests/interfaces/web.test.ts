@@ -124,16 +124,40 @@ describe('HTTP server API & security hardening', () => {
     try {
       const headers = {
         'Content-Type': 'application/json',
-        'X-Forwarded-For': 'client-rate-limit-test'
+        'X-Forwarded-For': '192.0.2.1, 198.51.100.10'
       };
       const first = await fetch(`${limitedUrl}/api/simulate`, { method: 'POST', headers, body: '{}' });
-      const second = await fetch(`${limitedUrl}/api/simulate`, { method: 'POST', headers, body: '{}' });
-      const third = await fetch(`${limitedUrl}/api/simulate`, { method: 'POST', headers, body: '{}' });
+      const second = await fetch(`${limitedUrl}/api/simulate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '192.0.2.2, 198.51.100.10'
+        },
+        body: '{}'
+      });
+      const third = await fetch(`${limitedUrl}/api/simulate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '192.0.2.3, 198.51.100.10'
+        },
+        body: '{}'
+      });
+      const realIpAllowed = await fetch(`${limitedUrl}/api/simulate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Real-IP': '203.0.113.50',
+          'X-Forwarded-For': '192.0.2.4, 198.51.100.10'
+        },
+        body: '{}'
+      });
 
       assert.equal(first.status, 200);
       assert.equal(second.status, 200);
       assert.equal(third.status, 429);
       assert.ok(Number(third.headers.get('retry-after')) >= 1);
+      assert.equal(realIpAllowed.status, 200);
     } finally {
       limitedServer.closeAllConnections();
       await new Promise<void>((resolve, reject) => {
